@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Contacts UI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- General Reset & Page Setup --- */
+        :root {
+            --bg-color: #f7f9fc;
+            --text-main: #333333;
+            --text-secondary: #717e8c;
+            --card-bg: #ffffff;
+            --search-bg: #ffffff;
+            --search-border: #e6e9ef;
+            --shadow-subtle: 0 4px 6px rgba(0,0,0,0.03);
+            
+            /* Avatar Colors (Modified for vibrancy) */
+            --avatar-c1: #ff6b6b; /* Red-pink */
+            --avatar-c2: #2ecc71; /* Green */
+            --avatar-c3: #3498db; /* Blue */
+            --avatar-c4: #9b59b6; /* Purple */
+            --avatar-c5: #1abc9c; /* Teal */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- Golden Lines Background Animation --- */
+        .golden-lines-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.15; /* Subtlety is key */
+            background-image: 
+                linear-gradient(90deg, transparent 50%, rgba(212, 175, 55, 0.4) 50.5%),
+                linear-gradient(0deg, transparent 50%, rgba(212, 175, 55, 0.4) 50.5%);
+            background-size: 80px 80px;
+            animation: move-gold 6s linear infinite;
+        }
+
+        @keyframes move-gold {
+            0% {
+                transform: translateX(0) translateY(0);
+            }
+            100% {
+                transform: translateX(-80px) translateY(-80px);
+            }
+        }
+
+        /* Add a soft glow behind the content */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 150vw;
+            height: 150vh;
+            background: radial-gradient(circle, rgba(212,175,55,0.03) 0%, rgba(255,255,255,0) 70%);
+            transform: translate(-50%, -50%);
+            z-index: -2;
+        }
+
+        /* --- Main Content Container --- */
+        .contacts-container {
+            width: 100%;
+            max-width: 500px; /* Constraints for a mobile-app feel */
+            padding: 40px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            animation: fadeInPage 0.8s ease forwards;
+        }
+
+        @keyframes fadeInPage {
+            to { opacity: 1; }
+        }
+
+        /* --- Header Elements (Icons & Titles) --- */
+        .header-icon {
+            background-color: #f1f4f8;
+            color: #718096;
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 26px;
+            font-weight: 600;
+            margin: 0 0 8px 0;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin: 0 0 30px 0;
+        }
+
+        /* --- Search Bar --- */
+        .search-wrapper {
+            width: 100%;
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            background-color: var(--search-bg);
+            border: 1px solid var(--search-border);
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 15px;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .search-bar:focus {
+            border-color: #cbd5e0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .search-bar::placeholder {
+            color: #a0aec0;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+            font-size: 18px;
+            pointer-events: none; /* Icon shouldn't receive clicks */
+        }
+
+        /* --- Letter Headers --- */
+        .letter-header {
+            width: 100%;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            margin-top: 25px;
+            align-self: flex-start;
+            padding-left: 5px;
+        }
+
+        /* Hide letter header if no contacts follow it */
+        .letter-group:empty + .letter-header {
+            display: none;
+        }
+
+        /* --- Contact List (UL) --- */
+        #contact-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+
+        /* --- Individual Contact Cards --- */
+        .contact-card {
+            background-color: var(--card-bg);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--shadow-subtle);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.3s ease;
+            opacity: 0;
+            animation: fadeInSlideIn 0.5s ease forwards;
+        }
+
+        /* Add dynamic delay to animations later in JS */
+
+        .contact-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+        }
+
+        @keyframes fadeInSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- Avatars --- */
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            margin-right: 18px;
+            flex-shrink: 0; /* Don't squash the avatar */
+            text-transform: uppercase;
+        }
+
+        /* Specific Avatar Backgrounds */
+        .avatar.bc { background-color: var(--avatar-c1); }
+        .avatar.oc { background-color: var(--avatar-c2); }
+        .avatar.ld { background-color: var(--avatar-c3); }
+        .avatar.nf { background-color: var(--avatar-c4); }
+        .avatar.kj { background-color: var(--avatar-c5); }
+
+        /* --- Info Text Block --- */
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .contact-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0 0 5px 0;
+        }
+
+        .company-row {
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .company-icon {
+            font-size: 15px;
+            margin-right: 8px;
+            margin-top: -1px; /* Visual tweak for alignment */
+        }
+
+        /* --- 'No Contacts Found' State --- */
+        #no-results {
+            display: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="golden-lines-bg"></div>
+
+    <div class="contacts-container">
+        
+        <div class="header-icon">
+            <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
+        </div>
+        <h1 class="title">Contacts</h1>
+        <p class="subtitle" id="contacts-count">5 people</p>
+
+        <div class="search-wrapper">
+            <input type="text" id="search-input" class="search-bar" placeholder="Search Indian contacts...">
+            <div class="search-icon">
+                <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </div>
+        </div>
+
+        <ul id="contact-list">
+            </ul>
+
+        <div id="no-results">No contacts match your search.</div>
+
+    </div>
+
+    <script>
+        // Array of Indian contacts based on the layout
+        const contactsData = [
+            { id: 1, firstName: 'Aarav', lastName: 'Khan', initials: 'AK', avatarClass: 'bc', company: 'TATA Advanced Systems' },
+            { id: 2, firstName: 'Aisha', lastName: 'Patel', initials: 'AP', avatarClass: 'bc', company: 'Reliance Digitals' },
+            { id: 3, firstName: 'Bhavya', lastName: 'Sharma', initials: 'BS', avatarClass: 'bc', company: 'Infosys Tech' },
+            { id: 4, firstName: 'Dev', lastName: 'Gupta', initials: 'DG', avatarClass: 'oc', company: 'HDFC Bank' },
+            { id: 5, firstName: 'Ishita', lastName: 'Reddy', initials: 'IR', avatarClass: 'ld', company: 'Zomato Ltd.' },
+            { id: 6, firstName: 'Karan', lastName: 'Joshi', initials: 'KJ', avatarClass: 'nf', company: 'Flipkart Online' },
+            { id: 7, firstName: 'Meera', lastName: 'Singh', initials: 'MS', avatarClass: 'kj', company: 'Hero MotoCorp' }
+        ];
+
+        const contactListUl = document.getElementById('contact-list');
+        const countP = document.getElementById('contacts-count');
+        const searchInput = document.getElementById('search-input');
+        const noResults = document.getElementById('no-results');
+
+        // Main function to build the contact list
+        function renderContacts(data) {
+            contactListUl.innerHTML = ''; // Clear current list
+            
+            // Sort data by last name first for proper grouping
+            const sortedData = [...data].sort((a, b) => a.lastName.localeCompare(b.lastName));
+            
+            let lastFirstLetter = "";
+            let animDelay = 0.1; // Animation delay for the first item
+
+            if (sortedData.length === 0) {
+                noResults.style.display = 'block';
+                countP.innerText = `0 people`;
+            } else {
+                noResults.style.display = 'none';
+                countP.innerText = `${data.length} people`;
+            }
+
+            sortedData.forEach(contact => {
+                const currentFirstLetter = contact.lastName[0].toUpperCase();
+
+                // If this is a new letter, insert a header and open a group
+                if (currentFirstLetter !== lastFirstLetter) {
+                    const header = document.createElement('div');
+                    header.classList.add('letter-header');
+                    header.innerText = currentFirstLetter;
+                    contactListUl.appendChild(header);
+                    
+                    lastFirstLetter = currentFirstLetter;
+                }
+
+                // Create the Contact Card
+                const li = document.createElement('li');
+                li.classList.add('contact-card');
+                li.style.animationDelay = `${animDelay}s`; // Add delay for stagger effect
+                animDelay += 0.05; // Increment delay for next item
+
+                li.innerHTML = `
+                    <div class="avatar ${contact.avatarClass}">${contact.initials}</div>
+                    <div class="contact-info">
+                        <p class="contact-name">${contact.firstName} ${contact.lastName}</p>
+                        <div class="company-row">
+                            <div class="company-icon">
+                                <svg stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                            </div>
+                            ${contact.company}
+                        </div>
+                    </div>
+                `;
+                contactListUl.appendChild(li);
+            });
+        }
+
+        // Search functionality
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            
+            if (searchTerm === "") {
+                renderContacts(contactsData); // Reset
+                return;
+            }
+
+            const filteredContacts = contactsData.filter(contact => {
+                const fullName = `${contact.firstName} ${contact.lastName}`.toLowerCase();
+                const reverseFullName = `${contact.lastName} ${contact.firstName}`.toLowerCase();
+                return (
+                    fullName.includes(searchTerm) ||
+                    reverseFullName.includes(searchTerm) ||
+                    contact.company.toLowerCase().includes(searchTerm) ||
+                    contact.lastName.toLowerCase().startsWith(searchTerm) // Priority search
+                );
+            });
+
+            // Re-render only filtered items (without group headers if searching is not letter-specific)
+            // But we'll keep the standard rendering to maintain the grouping for a natural feel.
+            renderContacts(filteredContacts);
+        });
+
+        // Initial render
+        renderContacts(contactsData);
+
+    </script>
+</body>
+</html>
